@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArchAI — AI System Design Generator</title>
+  <meta name="description" content="Generate production-grade system designs powered by a 5-agent AI pipeline. Design Netflix, Uber, Twitter, and more with full architecture, database schemas, scaling strategy and critical reviews." />
+  <meta name="keywords" content="system design, AI, architecture, database, scaling, FAANG, interview prep" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Mermaid.js -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <!-- Marked.js -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <!-- html2canvas — reliable DOM-to-image capture -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous"></script>
+
+
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- ── BACKGROUND ── -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-3" aria-hidden="true"></div>
+
+  <!-- ── TOAST CONTAINER ── -->
+  <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ── HEADER ── -->
+  <header class="header" role="banner">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon-wrap">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="14" cy="14" r="13" stroke="url(#logoGrad)" stroke-width="2"/>
+            <path d="M8 14l4 4 8-8" stroke="url(#logoGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#6378ff"/>
+                <stop offset="1" stop-color="#a259ff"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <span class="logo-text">ArchAI</span>
+        <span class="logo-badge">Beta</span>
+      </div>
+
+      <nav class="header-nav" aria-label="Primary navigation">
+        <button class="nav-btn" id="theme-toggle" title="Toggle light/dark mode" aria-label="Toggle theme">
+          <span class="theme-icon">🌙</span>
+        </button>
+        <a href="/docs" target="_blank" class="nav-link" id="nav-docs">API Docs</a>
+        <div id="health-dot" class="health-dot" title="Checking backend…"></div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ── HERO ── -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      <span>5-Agent AI Pipeline</span>
+    </div>
+    <h1 class="hero-title" id="hero-title">
+      Design Any System<br />
+      <span class="gradient-text">At FAANG Scale</span>
+    </h1>
+    <p class="hero-subtitle">
+      Describe a system and get a complete production-grade design — architecture,
+      database schemas, scaling strategy, tradeoffs, and a live diagram.
+    </p>
+
+    <!-- Agent Pipeline Visualization -->
+    <div class="pipeline" id="pipeline-vis" role="figure" aria-label="5-step AI agent pipeline">
+      <div class="pipeline-agent" data-agent="planner" id="agent-planner">
+        <span class="agent-icon">🧠</span>
+        <span class="agent-name">Planner</span>
+        <span class="agent-pulse"></span>
+      </div>
+      <div class="pipeline-connector"><div class="connector-line"></div></div>
+      <div class="pipeline-agent" data-agent="architecture" id="agent-architecture">
+        <span class="agent-icon">🏗️</span>
+        <span class="agent-name">Architect</span>
+        <span class="agent-pulse"></span>
+      </div>
+      <div class="pipeline-connector"><div class="connector-line"></div></div>
+      <div class="pipeline-agent" data-agent="database" id="agent-database">
+        <span class="agent-icon">🗄️</span>
+        <span class="agent-name">Database</span>
+        <span class="agent-pulse"></span>
+      </div>
+      <div class="pipeline-connector"><div class="connector-line"></div></div>
+      <div class="pipeline-agent" data-agent="scaling" id="agent-scaling">
+        <span class="agent-icon">📈</span>
+        <span class="agent-name">Scaling</span>
+        <span class="agent-pulse"></span>
+      </div>
+      <div class="pipeline-connector"><div class="connector-line"></div></div>
+      <div class="pipeline-agent" data-agent="critic" id="agent-critic">
+        <span class="agent-icon">🔍</span>
+        <span class="agent-name">Critic</span>
+        <span class="agent-pulse"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── MAIN CONTENT ── -->
+  <main class="main-content" id="main">
+
+    <!-- ── INPUT FORM ── -->
+    <section class="card input-section" id="input-section" aria-label="Design input">
+      <form id="design-form" autocomplete="off" novalidate>
+
+        <div class="form-top-row">
+          <div class="input-wrapper">
+            <label for="prompt-input" class="input-label">What system would you like to design?</label>
+            <div class="input-group" id="input-group">
+              <span class="input-prefix-icon">⚡</span>
+              <input
+                type="text"
+                id="prompt-input"
+                name="prompt"
+                class="prompt-input"
+                placeholder='e.g. "Design Netflix streaming", "Design Uber ride-sharing"'
+                maxlength="500"
+                required
+                aria-describedby="prompt-hint"
+              />
+              <span class="char-counter" id="char-counter">0/500</span>
+            </div>
+            <span id="prompt-hint" class="input-hint">Be specific — mention the key feature e.g. "Design Netflix video streaming at 100M users"</span>
+          </div>
+        </div>
+
+        <!-- Mode Selector -->
+        <div class="mode-section">
+          <label class="input-label" id="mode-label">Design Mode</label>
+          <div class="mode-selector" role="radiogroup" aria-labelledby="mode-label">
+            <label class="mode-option">
+              <input type="radio" name="mode" value="beginner" id="mode-beginner" />
+              <span class="mode-card">
+                <span class="mode-icon">🌱</span>
+                <span class="mode-name">Beginner</span>
+                <span class="mode-desc">Plain English, step-by-step</span>
+              </span>
+            </label>
+            <label class="mode-option">
+              <input type="radio" name="mode" value="standard" id="mode-standard" checked />
+              <span class="mode-card">
+                <span class="mode-icon">⚙️</span>
+                <span class="mode-name">Standard</span>
+                <span class="mode-desc">Production-level depth</span>
+              </span>
+            </label>
+            <label class="mode-option">
+              <input type="radio" name="mode" value="advanced" id="mode-advanced" />
+              <span class="mode-card">
+                <span class="mode-icon">🚀</span>
+                <span class="mode-name">Advanced</span>
+                <span class="mode-desc">CAP theorem, deep dives</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Quick prompt chips -->
+        <div class="quick-prompts" role="group" aria-label="Quick example prompts">
+          <span class="quick-label">Try these:</span>
+          <button type="button" class="quick-chip" id="chip-netflix"   data-prompt="Design Netflix video streaming platform">🎬 Netflix</button>
+          <button type="button" class="quick-chip" id="chip-uber"      data-prompt="Design Uber ride-sharing app">🚗 Uber</button>
+          <button type="button" class="quick-chip" id="chip-twitter"   data-prompt="Design Twitter social media platform">🐦 Twitter</button>
+          <button type="button" class="quick-chip" id="chip-whatsapp"  data-prompt="Design WhatsApp messaging system">💬 WhatsApp</button>
+          <button type="button" class="quick-chip" id="chip-amazon"    data-prompt="Design Amazon e-commerce platform">🛒 Amazon</button>
+          <button type="button" class="quick-chip" id="chip-youtube"   data-prompt="Design YouTube video platform">▶️ YouTube</button>
+          <button type="button" class="quick-chip" id="chip-slack"     data-prompt="Design Slack team collaboration tool">💼 Slack</button>
+          <button type="button" class="quick-chip" id="chip-instagram" data-prompt="Design Instagram photo sharing app">📸 Instagram</button>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submit-btn" aria-live="polite">
+          <span class="btn-icon" aria-hidden="true">✨</span>
+          <span class="btn-text">Generate System Design</span>
+          <span class="btn-loading" aria-hidden="true">
+            <span class="spinner"></span>
+            Running pipeline…
+          </span>
+        </button>
+      </form>
+    </section>
+
+    <!-- ── PROGRESS ── -->
+    <section class="progress-section card" id="progress-section" hidden aria-label="Pipeline progress" aria-live="polite">
+      <div class="progress-header">
+        <div>
+          <p class="progress-title">🤖 Running multi-agent pipeline…</p>
+          <p class="progress-subtitle" id="progress-subtitle">Initialising agents</p>
+        </div>
+        <div class="progress-timer">
+          <span id="progress-timer-label">0s</span>
+        </div>
+      </div>
+
+      <div class="progress-steps" id="progress-steps" role="list">
+        <div class="progress-step" id="step-planner" role="listitem">
+          <span class="step-indicator">
+            <span class="step-dot"></span>
+            <span class="step-check">✓</span>
+          </span>
+          <div class="step-info">
+            <span class="step-name">🧠 Planner Agent</span>
+            <span class="step-desc">Decomposing system components</span>
+          </div>
+          <span class="step-status">Waiting</span>
+        </div>
+        <div class="progress-step" id="step-architecture" role="listitem">
+          <span class="step-indicator">
+            <span class="step-dot"></span>
+            <span class="step-check">✓</span>
+          </span>
+          <div class="step-info">
+            <span class="step-name">🏗️ Architecture Agent</span>
+            <span class="step-desc">Designing system architecture</span>
+          </div>
+          <span class="step-status">Waiting</span>
+        </div>
+        <div class="progress-step" id="step-database" role="listitem">
+          <span class="step-indicator">
+            <span class="step-dot"></span>
+            <span class="step-check">✓</span>
+          </span>
+          <div class="step-info">
+            <span class="step-name">🗄️ Database Agent</span>
+            <span class="step-desc">Generating schemas &amp; queries</span>
+          </div>
+          <span class="step-status">Waiting</span>
+        </div>
+        <div class="progress-step" id="step-scaling" role="listitem">
+          <span class="step-indicator">
+            <span class="step-dot"></span>
+            <span class="step-check">✓</span>
+          </span>
+          <div class="step-info">
+            <span class="step-name">📈 Scaling Agent</span>
+            <span class="step-desc">Planning horizontal scaling</span>
+          </div>
+          <span class="step-status">Waiting</span>
+        </div>
+        <div class="progress-step" id="step-critic" role="listitem">
+          <span class="step-indicator">
+            <span class="step-dot"></span>
+            <span class="step-check">✓</span>
+          </span>
+          <div class="step-info">
+            <span class="step-name">🔍 Critic Agent</span>
+            <span class="step-desc">Reviewing &amp; generating diagram</span>
+          </div>
+          <span class="step-status">Waiting</span>
+        </div>
+      </div>
+
+      <div class="progress-bar-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="progress-track">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+    </section>
+
+    <!-- ── ERROR ── -->
+    <section class="error-section card" id="error-section" hidden role="alert" aria-live="assertive">
+      <div class="error-inner">
+        <div class="error-icon-wrap">
+          <span class="error-icon">⚠️</span>
+        </div>
+        <div>
+          <p class="error-title">Something went wrong</p>
+          <p class="error-body" id="error-body"></p>
+          <div class="error-actions">
+            <button class="submit-btn btn-sm" id="error-retry">↺ Retry</button>
+            <button class="btn-ghost btn-sm" id="error-dismiss">Dismiss</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── RESULTS ── -->
+    <section class="results-section" id="results-section" hidden aria-label="Design results">
+
+      <!-- Title Bar -->
+      <div class="results-title-bar">
+        <div class="results-title-info">
+          <h2 class="results-title" id="results-title">System Design</h2>
+          <div class="results-badges">
+            <span class="badge badge-mode" id="badge-mode"></span>
+            <span class="badge badge-model" id="badge-model"></span>
+            <span class="badge badge-time" id="badge-time"></span>
+            <span class="badge badge-mongo" id="badge-mongo" hidden></span>
+          </div>
+        </div>
+        <div class="results-actions">
+          <button class="btn-ghost" id="copy-json-btn" title="Copy full JSON">📋 JSON</button>
+          <button class="btn-ghost" id="export-md-btn" title="Export as Markdown">📄 Export</button>
+          <button class="btn-outline" id="new-design-btn">+ New Design</button>
+        </div>
+      </div>
+
+      <!-- Prompt display -->
+      <div class="prompt-display">
+        <span class="prompt-label">Prompt:</span>
+        <span class="prompt-text" id="meta-prompt"></span>
+      </div>
+
+      <!-- Tabs -->
+      <nav class="tabs" role="tablist" aria-label="Design sections">
+        <button class="tab active" id="tab-plan"         role="tab" aria-selected="true"  aria-controls="panel-plan"         data-tab="plan">🧠 Plan</button>
+        <button class="tab"        id="tab-architecture" role="tab" aria-selected="false" aria-controls="panel-architecture" data-tab="architecture">🏗️ Architecture</button>
+        <button class="tab"        id="tab-database"     role="tab" aria-selected="false" aria-controls="panel-database"     data-tab="database">🗄️ Database</button>
+        <button class="tab"        id="tab-scaling"      role="tab" aria-selected="false" aria-controls="panel-scaling"      data-tab="scaling">📈 Scaling</button>
+        <button class="tab"        id="tab-review"       role="tab" aria-selected="false" aria-controls="panel-review"       data-tab="review">🔍 Review</button>
+        <button class="tab"        id="tab-diagram"      role="tab" aria-selected="false" aria-controls="panel-diagram"      data-tab="diagram">📊 Diagram</button>
+        <button class="tab"        id="tab-history"      role="tab" aria-selected="false" aria-controls="panel-history"      data-tab="history">🗂️ History</button>
+      </nav>
+
+      <!-- Tab Panels -->
+      <div class="tab-panels">
+
+        <!-- Plan Tab -->
+        <div class="tab-panel active card" id="panel-plan" role="tabpanel" aria-labelledby="tab-plan">
+          <div class="panel-header">
+            <div>
+              <h3>System Components</h3>
+              <p class="panel-subtitle">Decomposed architecture building blocks</p>
+            </div>
+            <button class="copy-btn" id="copy-plan" data-target="plan-content" title="Copy components">📋 Copy</button>
+          </div>
+          <div id="plan-content" class="components-grid"></div>
+        </div>
+
+        <!-- Architecture Tab -->
+        <div class="tab-panel card" id="panel-architecture" role="tabpanel" aria-labelledby="tab-architecture" hidden>
+          <div class="panel-header">
+            <div>
+              <h3>Architecture Overview</h3>
+              <p class="panel-subtitle">High-level system design &amp; request flows</p>
+            </div>
+            <button class="copy-btn" id="copy-arch" data-target="architecture-content" title="Copy architecture">📋 Copy</button>
+          </div>
+          <div class="panel-content markdown-body" id="architecture-content"></div>
+        </div>
+
+        <!-- Database Tab -->
+        <div class="tab-panel card" id="panel-database" role="tabpanel" aria-labelledby="tab-database" hidden>
+          <div class="panel-header">
+            <div>
+              <h3>Database Schema</h3>
+              <p class="panel-subtitle">Tables, collections, fields &amp; indexes</p>
+            </div>
+            <div class="panel-header-actions">
+              <span class="db-type-badge" id="db-type-badge"></span>
+              <button class="copy-btn" id="copy-db" data-target="database-content" title="Copy schema">📋 Copy</button>
+            </div>
+          </div>
+          <div id="database-content" class="db-schemas-grid"></div>
+        </div>
+
+        <!-- Scaling Tab -->
+        <div class="tab-panel card" id="panel-scaling" role="tabpanel" aria-labelledby="tab-scaling" hidden>
+          <div class="panel-header">
+            <div>
+              <h3>Scaling Strategy</h3>
+              <p class="panel-subtitle">Infrastructure, caching, and distribution</p>
+            </div>
+            <button class="copy-btn" id="copy-scaling" data-target="scaling-content" title="Copy scaling">📋 Copy</button>
+          </div>
+          <div id="scaling-content" class="scaling-grid"></div>
+        </div>
+
+        <!-- Review Tab -->
+        <div class="tab-panel card" id="panel-review" role="tabpanel" aria-labelledby="tab-review" hidden>
+          <div class="panel-header">
+            <div>
+              <h3>Critic's Review</h3>
+              <p class="panel-subtitle">Trade-offs, limitations &amp; future improvements</p>
+            </div>
+            <button class="copy-btn" id="copy-review" data-target="review-content" title="Copy review">📋 Copy</button>
+          </div>
+          <div id="review-content"></div>
+        </div>
+
+        <!-- Diagram Tab -->
+        <div class="tab-panel card" id="panel-diagram" role="tabpanel" aria-labelledby="tab-diagram" hidden>
+
+          <!-- ── Diagram Toolbar ── -->
+          <div class="diagram-toolbar">
+            <div class="diagram-toolbar-title">
+              <h3>Architecture Diagram</h3>
+              <p class="panel-subtitle">Auto-generated Mermaid.js flowchart — export as SVG, PNG, or PDF</p>
+            </div>
+            <div class="diagram-toolbar-actions">
+
+              <!-- Zoom Controls -->
+              <div class="zoom-group" role="group" aria-label="Zoom controls">
+                <button class="zoom-btn" id="zoom-out-btn"   title="Zoom out (−)" aria-label="Zoom out">−</button>
+                <span   class="zoom-label" id="zoom-level">100%</span>
+                <button class="zoom-btn" id="zoom-in-btn"    title="Zoom in (+)" aria-label="Zoom in">+</button>
+                <button class="zoom-btn" id="zoom-reset-btn" title="Reset zoom to 100%" aria-label="Reset zoom">⊙</button>
+              </div>
+
+              <!-- Export Buttons -->
+              <div class="export-group" role="group" aria-label="Export options">
+                <button class="export-btn export-svg" id="export-svg-btn" title="Download as SVG — infinitely scalable vector">
+                  <svg class="export-btn-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm0 1v10h10V3H3z"/><path d="M5 7h2v4H5zm4-2h2v6H9z"/></svg>
+                  <span>SVG</span>
+                </button>
+                <button class="export-btn export-png" id="export-png-btn" title="Download as PNG image (2× high-resolution)">
+                  <svg class="export-btn-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M1 2.5A2.5 2.5 0 0 1 3.5 0h9A2.5 2.5 0 0 1 15 2.5v11A2.5 2.5 0 0 1 12.5 16h-9A2.5 2.5 0 0 1 1 13.5v-11zM3.5 1A1.5 1.5 0 0 0 2 2.5v11A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5v-11A1.5 1.5 0 0 0 12.5 1h-9zM5 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm1.5 5l2.5-3.5 2 2.5 1-1.5 2 2.5H4z"/></svg>
+                  <span>PNG</span>
+                </button>
+                <button class="export-btn export-pdf" id="export-pdf-btn" title="Open print dialog — Save as PDF">
+                  <svg class="export-btn-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M5 4.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1H5.5a.5.5 0 0 1-.5-.5zM5 7a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1H5.5A.5.5 0 0 1 5 7zm0 2.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5z"/><path d="M4 0h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2zm0 1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H4z"/></svg>
+                  <span>PDF</span>
+                </button>
+              </div>
+
+              <!-- Utility Buttons -->
+              <div class="diagram-utils">
+                <button class="diagram-util-btn" id="fullscreen-diagram-btn" title="Open fullscreen view" aria-label="Fullscreen">
+                  <svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14"><path d="M1.5 1h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 0-.5.5v4a.5.5 0 0 1-1 0v-4A1.5 1.5 0 0 1 1.5 1zm9 0h4A1.5 1.5 0 0 1 16 2.5v4a.5.5 0 0 1-1 0v-4a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 1 0-1zM1 10.5a.5.5 0 0 1 .5-.5h0a.5.5 0 0 1 .5.5v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 1 0 1h-4A1.5 1.5 0 0 1 1 14.5v-4zm14 0v4A1.5 1.5 0 0 1 13.5 16h-4a.5.5 0 0 1 0-1h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 1 1 0z"/></svg>
+                  Fullscreen
+                </button>
+                <button class="diagram-util-btn" id="refresh-diagram-btn" title="Re-render the Mermaid diagram" aria-label="Refresh diagram">
+                  <svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14"><path d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/><path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/></svg>
+                  Refresh
+                </button>
+                <button class="copy-btn" id="copy-mermaid" data-target="diagram-raw" title="Copy Mermaid source code">📋 Copy</button>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- ── Diagram Canvas ── -->
+          <div class="diagram-canvas-wrap">
+            <div class="diagram-container" id="diagram-container">
+              <div class="diagram-inner" id="diagram-inner">
+                <div class="mermaid" id="mermaid-diagram"></div>
+              </div>
+            </div>
+
+            <!-- ⬇ Prominent Download Image Button (floats over bottom of canvas) -->
+            <div class="diagram-download-bar" id="diagram-download-bar" hidden>
+              <button class="download-image-btn" id="download-image-btn"
+                title="Download the architecture diagram as a high-resolution PNG image"
+                aria-label="Download diagram as image">
+                <span class="di-btn-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                  </svg>
+                </span>
+                <span class="di-btn-text">Download as Image</span>
+                <span class="di-btn-badge">PNG · 2×</span>
+              </button>
+              <div class="download-format-pills">
+                <button class="format-pill pill-svg" id="download-svg-pill" title="Download as scalable SVG vector">SVG</button>
+                <button class="format-pill pill-pdf" id="download-pdf-pill" title="Save as PDF via print dialog">PDF</button>
+                <button class="format-pill pill-share" id="copy-link-pill" title="Copy diagram image to clipboard">Copy Image</button>
+              </div>
+            </div>
+
+            <!-- Diagram Info Bar -->
+            <div class="diagram-info-bar" id="diagram-info-bar" hidden>
+              <span class="diagram-info-item">
+                <span class="diagram-info-icon">⬡</span>
+                <span id="diagram-node-count">— nodes</span>
+              </span>
+              <span class="diagram-info-item">
+                <span class="diagram-info-icon">→</span>
+                <span id="diagram-edge-count">— connections</span>
+              </span>
+              <span class="diagram-info-item">
+                <span class="diagram-info-icon">⚡</span>
+                <span id="diagram-render-time">rendered in —ms</span>
+              </span>
+              <span class="diagram-info-item diagram-info-type">
+                <span class="diagram-info-icon">📊</span>
+                <span id="diagram-type">Mermaid Flowchart</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- ── Export Help Panel ── -->
+          <div class="diagram-export-help">
+            <div class="export-help-grid">
+              <div class="export-help-card">
+                <div class="export-help-icon export-help-svg">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                </div>
+                <div>
+                  <div class="export-help-title">SVG — Vector</div>
+                  <div class="export-help-desc">Infinitely scalable. Best for presentations, Figma, or embedding in documents. No quality loss at any size.</div>
+                </div>
+              </div>
+              <div class="export-help-card">
+                <div class="export-help-icon export-help-png">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                </div>
+                <div>
+                  <div class="export-help-title">PNG — 2× Raster</div>
+                  <div class="export-help-desc">High-resolution image at 2× pixel density. Best for Slack, email, GitHub issues, or Confluence.</div>
+                </div>
+              </div>
+              <div class="export-help-card">
+                <div class="export-help-icon export-help-pdf">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/></svg>
+                </div>
+                <div>
+                  <div class="export-help-title">PDF — Print</div>
+                  <div class="export-help-desc">Opens a print-ready page with diagram + metadata. Use browser "Save as PDF" for a professional document.</div>
+                </div>
+              </div>
+              <div class="export-help-card">
+                <div class="export-help-icon export-help-fullscreen">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                </div>
+                <div>
+                  <div class="export-help-title">Fullscreen View</div>
+                  <div class="export-help-desc">Explore the diagram in a dark overlay with keyboard navigation. Press <kbd>Esc</kbd> or click outside to close.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── Mermaid Source Code ── -->
+          <details class="diagram-source-details" id="diagram-source-details">
+            <summary class="diagram-source-summary">
+              <svg viewBox="0 0 16 16" fill="currentColor" width="12" height="12"><path d="M5.854 4.854a.5.5 0 1 0-.708-.708l-3.5 3.5a.5.5 0 0 0 0 .708l3.5 3.5a.5.5 0 0 0 .708-.708L2.707 8l3.147-3.146zm4.292 0a.5.5 0 0 1 .708-.708l3.5 3.5a.5.5 0 0 1 0 .708l-3.5 3.5a.5.5 0 0 1-.708-.708L13.293 8l-3.147-3.146z"/></svg>
+              View Mermaid Source Code
+              <span class="source-badge" id="source-line-count"></span>
+            </summary>
+            <div class="diagram-source-body">
+              <div class="source-header">
+                <div class="source-lang-tag">
+                  <span class="source-dot"></span>
+                  mermaid
+                </div>
+                <div class="source-actions">
+                  <button class="copy-btn source-copy-btn" data-target="diagram-raw">📋 Copy Code</button>
+                  <a href="https://mermaid.live" target="_blank" rel="noopener noreferrer" class="btn-ghost btn-sm source-live-btn">
+                    ↗ Open in Mermaid Live
+                  </a>
+                </div>
+              </div>
+              <pre id="diagram-raw" class="code-block source-code-block"></pre>
+            </div>
+          </details>
+
+        </div>
+        <!-- /Diagram Tab -->
+
+        <!-- History Tab -->
+        <div class="tab-panel card" id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
+          <div class="panel-header">
+            <div>
+              <h3>Saved Designs</h3>
+              <p class="panel-subtitle">Designs persisted to MongoDB</p>
+            </div>
+            <div class="panel-header-actions">
+              <div class="history-search-wrap">
+                <input type="search" id="history-search" class="history-search" placeholder="Search designs…" aria-label="Search history" />
+              </div>
+              <button class="btn-ghost btn-sm" id="refresh-history-btn" onclick="loadHistory()">↺ Refresh</button>
+            </div>
+          </div>
+          <div id="history-list" class="history-list" role="list">
+            <p class="empty-state">Click the History tab to load saved designs.</p>
+          </div>
+        </div>
+
+      </div><!-- /tab-panels -->
+    </section><!-- /results-section -->
+  </main>
+
+  <!-- ── FOOTER ── -->
+  <footer class="footer" role="contentinfo">
+    <div class="footer-inner">
+      <p>Built with <span class="footer-heart">♥</span> using FastAPI + 5-Agent AI Pipeline</p>
+      <div class="footer-links">
+        <a href="/docs" target="_blank">API Docs</a>
+        <a href="/redoc" target="_blank">ReDoc</a>
+        <span class="footer-version">v2.0.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
